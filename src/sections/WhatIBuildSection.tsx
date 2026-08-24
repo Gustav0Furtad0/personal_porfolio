@@ -4,6 +4,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { whatIBuildData } from "../data/whatIBuild";
 import { SectionHeader } from "../components/ui/SectionHeader";
 import { Badge } from "../components/ui/Badge";
+import { useLanguage } from "../context/LanguageContext";
+import { translations } from "../data/translations";
 import {
   Check,
   Sparkles,
@@ -23,6 +25,9 @@ export const WhatIBuildSection: React.FC = () => {
   const [activeId, setActiveId] = useState<string>(whatIBuildData[0].id);
   const containerRef = useRef<HTMLDivElement>(null);
   const itemsRef = useRef<(HTMLDivElement | null)[]>([]);
+
+  const { language } = useLanguage();
+  const t = translations[language].whatIBuild;
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -55,7 +60,7 @@ export const WhatIBuildSection: React.FC = () => {
     }, containerRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [language]);
 
   const getSectionIcon = (id: string) => {
     switch (id) {
@@ -84,9 +89,9 @@ export const WhatIBuildSection: React.FC = () => {
     >
       <SectionHeader
         index="03"
-        tagline="Escopo de Engenharia"
-        title="O Que Eu Desenvolvo"
-        subtitle="Soluções fullstack de ponta a ponta: da arquitetura de microsserviços e caching de alta performance até agentes com IA e infraestrutura em nuvem."
+        tagline={t.tagline}
+        title={t.title}
+        subtitle={t.subtitle}
       />
 
       {/* Interactive Architectural Matrix */}
@@ -94,6 +99,12 @@ export const WhatIBuildSection: React.FC = () => {
         {whatIBuildData.map((item, index) => {
           const isActive = activeId === item.id;
           const Icon = getSectionIcon(item.id);
+
+          const title = (language === "en" && item.titleEn) ? item.titleEn : item.title;
+          const subtitle = (language === "en" && item.subtitleEn) ? item.subtitleEn : item.subtitle;
+          const description = (language === "en" && item.descriptionEn) ? item.descriptionEn : item.description;
+          const capabilities = (language === "en" && item.capabilitiesEn) ? item.capabilitiesEn : item.capabilities;
+          const deliverables = (language === "en" && item.deliverablesEn) ? item.deliverablesEn : item.deliverables;
 
           return (
             <div
@@ -138,10 +149,10 @@ export const WhatIBuildSection: React.FC = () => {
                         isActive ? "text-white" : "text-slate-200 group-hover:text-white"
                       }`}
                     >
-                      {item.title}
+                      {title}
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-400 font-sans mt-1">
-                      {item.subtitle}
+                      {subtitle}
                     </p>
                   </div>
                 </div>
@@ -184,17 +195,17 @@ export const WhatIBuildSection: React.FC = () => {
                   {/* Description & Deliverables */}
                   <div className="lg:col-span-7 space-y-4">
                     <p className="text-sm text-slate-300 leading-relaxed font-sans">
-                      {item.description}
+                      {description}
                     </p>
 
                     {/* Deliverables */}
                     <div className="space-y-2 pt-2">
                       <span className="font-mono text-[11px] text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
                         <Package className="w-3.5 h-3.5 text-accent" />
-                        Entregáveis Arquiteturais:
+                        {t.deliverablesTitle}
                       </span>
                       <div className="flex flex-wrap gap-2">
-                        {item.deliverables.map((deliv, dIdx) => (
+                        {deliverables.map((deliv, dIdx) => (
                           <span
                             key={deliv + dIdx}
                             className="px-2.5 py-1 rounded-sm bg-white/[0.03] border border-white/[0.08] text-xs font-mono text-slate-300"
@@ -219,10 +230,10 @@ export const WhatIBuildSection: React.FC = () => {
                   <div className="lg:col-span-5 bg-white/[0.02] p-4 sm:p-5 rounded-sm border border-white/[0.04] space-y-2.5">
                     <span className="font-mono text-[11px] text-accent uppercase tracking-wider flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5" />
-                      Capacidades Principais:
+                      {t.capabilitiesTitle}
                     </span>
                     <div className="space-y-2 pt-1">
-                      {item.capabilities.map((cap, capIdx) => (
+                      {capabilities.map((cap, capIdx) => (
                         <div
                           key={capIdx}
                           className="flex items-start gap-2 text-xs text-slate-300"

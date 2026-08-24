@@ -2,6 +2,8 @@ import React, { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SectionHeader } from "../components/ui/SectionHeader";
+import { useLanguage } from "../context/LanguageContext";
+import { translations } from "../data/translations";
 import {
   Layers,
   Zap,
@@ -14,6 +16,8 @@ gsap.registerPlugin(ScrollTrigger);
 export const IntroSection: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLParagraphElement>(null);
+  const { language } = useLanguage();
+  const t = translations[language].intro;
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -43,39 +47,11 @@ export const IntroSection: React.FC = () => {
     }, containerRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [language]);
 
-  const statement =
-    "Sou especialista em performance, gerenciamento de APIs e bancos de dados. Atuo na concepção de serviços escaláveis com Python e TypeScript, caching multicamadas com Redis, busca em larga escala no Elasticsearch e orquestração de agentes autônomos de IA (CUA) com modelos locais. Apaixonado por matemática, infraestrutura Linux e engenharia de software de alta precisão.";
+  const words = t.statement.split(" ");
 
-  const words = statement.split(" ");
-
-  const pillars = [
-    {
-      icon: Zap,
-      num: "01",
-      title: "APIs & Performance",
-      desc: "Desenvolvimento de serviços de alta vazão com FastAPI, Flask, Django e Node.js com latência sub-50ms.",
-    },
-    {
-      icon: Database,
-      num: "02",
-      title: "Dados Massivos & Cache",
-      desc: "Estratégias avançadas de caching com Redis, busca fulltext no Elasticsearch e modelagem em PostgreSQL e MongoDB.",
-    },
-    {
-      icon: Bot,
-      num: "03",
-      title: "IA Aplicada & CUA",
-      desc: "Automação com Computer-Using Agents, fine-tuning, modelos locais de visão/linguagem e harness de execução.",
-    },
-    {
-      icon: Layers,
-      num: "04",
-      title: "Cloud, Linux & DevOps",
-      desc: "Deploy em multi-cloud (Cloudflare, AWS, Oracle), Docker, Kubernetes, Linux (Debian/Ubuntu) e Home Servers/NAS.",
-    },
-  ];
+  const pillarIcons = [Zap, Database, Bot, Layers];
 
   return (
     <section
@@ -85,8 +61,8 @@ export const IntroSection: React.FC = () => {
     >
       <SectionHeader
         index="01"
-        tagline="Filosofia & Especialização"
-        title="Engenharia de Sistemas, Alta Performance e Inteligência Artificial."
+        tagline={t.tagline}
+        title={t.title}
       />
 
       {/* Narrative High-Impact Statement */}
@@ -96,7 +72,7 @@ export const IntroSection: React.FC = () => {
           className="text-2xl sm:text-3xl md:text-4xl font-sans font-light leading-relaxed tracking-tight text-slate-200"
         >
           {words.map((word, i) => (
-            <span key={i} className="reveal-word inline-block mr-[0.3em] transition-colors">
+            <span key={`${language}-${i}`} className="reveal-word inline-block mr-[0.3em] transition-colors">
               {word}
             </span>
           ))}
@@ -105,8 +81,8 @@ export const IntroSection: React.FC = () => {
 
       {/* Architectural Pillars */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mt-16 sm:mt-20 pt-10 border-t border-white/[0.08]">
-        {pillars.map((pillar) => {
-          const Icon = pillar.icon;
+        {t.pillars.map((pillar, idx) => {
+          const Icon = pillarIcons[idx] || Zap;
           return (
             <div
               key={pillar.num}

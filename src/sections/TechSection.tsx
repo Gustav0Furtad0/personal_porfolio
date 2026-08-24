@@ -3,6 +3,8 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { technologyCategories } from "../data/technologies";
 import { SectionHeader } from "../components/ui/SectionHeader";
+import { useLanguage } from "../context/LanguageContext";
+import { translations } from "../data/translations";
 import { Cpu, Terminal, Database, Sparkles, Check } from "lucide-react";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -10,6 +12,9 @@ gsap.registerPlugin(ScrollTrigger);
 export const TechSection: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const categoriesRef = useRef<HTMLDivElement>(null);
+
+  const { language } = useLanguage();
+  const t = translations[language].tech;
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -41,7 +46,7 @@ export const TechSection: React.FC = () => {
     }, containerRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [language]);
 
   const getCategoryIcon = (id: string) => {
     switch (id) {
@@ -64,9 +69,9 @@ export const TechSection: React.FC = () => {
     >
       <SectionHeader
         index="05"
-        tagline="Arsenal Técnico"
-        title="Tecnologias & Ferramentas"
-        subtitle="Stack moderna focada em desenvolvimento ágil, serviços de alta vazão, caching distribuído e automação com IA."
+        tagline={t.tagline}
+        title={t.title}
+        subtitle={t.subtitle}
       />
 
       {/* Grid of 3 Engineering Pillars */}
@@ -76,6 +81,8 @@ export const TechSection: React.FC = () => {
       >
         {technologyCategories.map((category) => {
           const Icon = getCategoryIcon(category.id);
+          const name = (language === "en" && category.nameEn) ? category.nameEn : category.name;
+          const tagline = (language === "en" && category.taglineEn) ? category.taglineEn : category.tagline;
 
           return (
             <div
@@ -91,54 +98,57 @@ export const TechSection: React.FC = () => {
                     </div>
                     <div>
                       <span className="font-mono text-[10px] text-accent block">
-                        CATEGORIA {category.number}
+                        {t.category} {category.number}
                       </span>
                       <h3 className="text-lg font-display font-bold text-white">
-                        {category.name}
+                        {name}
                       </h3>
                     </div>
                   </div>
                 </div>
 
                 <div className="text-xs text-slate-400 font-mono mb-5">
-                  {category.tagline}
+                  {tagline}
                 </div>
 
                 {/* Clean, Fast-Scan Interactive Chips */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-2.5">
-                  {category.items.map((tech) => (
-                    <div
-                      key={tech.name}
-                      className="p-2.5 rounded-sm bg-white/[0.02] hover:bg-accent/10 border border-white/[0.05] hover:border-accent/40 text-slate-300 hover:text-white transition-all duration-200 flex items-center justify-between group/chip"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-accent/60 group-hover/chip:bg-accent group-hover/chip:scale-125 transition-all" />
-                        <span className="font-mono text-xs font-semibold text-white">
-                          {tech.name}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-1.5">
-                        {tech.tag && (
-                          <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-white/[0.04] text-accent border border-accent/20">
-                            {tech.tag}
+                  {category.items.map((tech) => {
+                    const role = (language === "en" && tech.roleEn) ? tech.roleEn : tech.role;
+                    return (
+                      <div
+                        key={tech.name}
+                        className="p-2.5 rounded-sm bg-white/[0.02] hover:bg-accent/10 border border-white/[0.05] hover:border-accent/40 text-slate-300 hover:text-white transition-all duration-200 flex items-center justify-between group/chip"
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-accent/60 group-hover/chip:bg-accent group-hover/chip:scale-125 transition-all" />
+                          <span className="font-mono text-xs font-semibold text-white">
+                            {tech.name}
                           </span>
-                        )}
-                        <span className="text-[10px] font-mono text-slate-500 hidden sm:inline group-hover/chip:text-slate-400">
-                          {tech.role}
-                        </span>
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                          {tech.tag && (
+                            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-white/[0.04] text-accent border border-accent/20">
+                              {tech.tag}
+                            </span>
+                          )}
+                          <span className="text-[10px] font-mono text-slate-500 hidden sm:inline group-hover/chip:text-slate-400">
+                            {role}
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
 
               {/* Bottom footer metadata */}
               <div className="mt-6 pt-4 border-t border-white/[0.04] flex items-center justify-between font-mono text-[10px] text-slate-400">
-                <span>{category.items.length} TECNOLOGIAS</span>
+                <span>{category.items.length} {t.totalTech}</span>
                 <span className="text-emerald-400 flex items-center gap-1">
                   <Check className="w-3 h-3 text-emerald-400" />
-                  PRODUÇÃO
+                  {t.inProd}
                 </span>
               </div>
             </div>

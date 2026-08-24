@@ -4,6 +4,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { experiencesData } from "../data/experience";
 import { SectionHeader } from "../components/ui/SectionHeader";
 import { Badge } from "../components/ui/Badge";
+import { useLanguage } from "../context/LanguageContext";
+import { translations } from "../data/translations";
 import {
   Briefcase,
   Calendar,
@@ -23,6 +25,9 @@ export const JourneySection: React.FC = () => {
   const spineLineRef = useRef<HTMLDivElement>(null);
   const spineOrbRef = useRef<HTMLDivElement>(null);
   const milestoneRowsRef = useRef<(HTMLDivElement | null)[]>([]);
+
+  const { language } = useLanguage();
+  const t = translations[language].journey;
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -135,7 +140,7 @@ export const JourneySection: React.FC = () => {
     }, containerRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [language]);
 
   return (
     <section
@@ -147,9 +152,9 @@ export const JourneySection: React.FC = () => {
       <div className="text-center max-w-3xl mx-auto mb-16 sm:mb-20">
         <SectionHeader
           index="02"
-          tagline="Trajetória & Evolução"
-          title="Evolução Profissional & Liderança Técnica"
-          subtitle="Uma trajetória em zigue-zague construída com disciplina, aprendizado acelerado e entrega consistente de sistemas de alta escala."
+          tagline={t.tagline}
+          title={t.title}
+          subtitle={t.subtitle}
           align="center"
           className="mb-8"
         />
@@ -157,20 +162,20 @@ export const JourneySection: React.FC = () => {
         {/* Quick summary status ribbon */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs max-w-4xl mx-auto pt-2">
           <div className="p-3.5 bg-white/[0.02] border border-white/[0.06] rounded-sm text-center">
-            <span className="text-slate-500 block text-[10px] uppercase">EXPERIÊNCIA</span>
-            <span className="text-white font-bold text-sm">3+ Anos</span>
+            <span className="text-slate-500 block text-[10px] uppercase">{t.stats.experience}</span>
+            <span className="text-white font-bold text-sm">{t.stats.expValue}</span>
           </div>
           <div className="p-3.5 bg-white/[0.02] border border-white/[0.06] rounded-sm text-center">
-            <span className="text-slate-500 block text-[10px] uppercase">POSIÇÃO ATUAL</span>
-            <span className="text-emerald-400 font-bold text-sm">FullStack III</span>
+            <span className="text-slate-500 block text-[10px] uppercase">{t.stats.currentRole}</span>
+            <span className="text-emerald-400 font-bold text-sm">{t.stats.roleValue}</span>
           </div>
           <div className="p-3.5 bg-white/[0.02] border border-white/[0.06] rounded-sm text-center">
-            <span className="text-slate-500 block text-[10px] uppercase">FORMAÇÃO</span>
-            <span className="text-white font-bold text-xs sm:text-sm">BSI · UFJF</span>
+            <span className="text-slate-500 block text-[10px] uppercase">{t.stats.education}</span>
+            <span className="text-white font-bold text-xs sm:text-sm">{t.stats.eduValue}</span>
           </div>
           <div className="p-3.5 bg-white/[0.02] border border-white/[0.06] rounded-sm text-center">
-            <span className="text-slate-500 block text-[10px] uppercase">STACK PRINCIPAL</span>
-            <span className="text-accent font-bold text-sm">Python & TS</span>
+            <span className="text-slate-500 block text-[10px] uppercase">{t.stats.stack}</span>
+            <span className="text-accent font-bold text-sm">{t.stats.stackValue}</span>
           </div>
         </div>
       </div>
@@ -198,7 +203,14 @@ export const JourneySection: React.FC = () => {
         {/* Milestones in Alternating Order with Scroll-Triggered Physics */}
         <div className="space-y-16 sm:space-y-24 md:space-y-32">
           {experiencesData.map((item, index) => {
-            const isEven = index % 2 === 0; // Even = Left, Odd = Right
+            const isEven = index % 2 === 0;
+            const period = (language === "en" && item.periodEn) ? item.periodEn : item.period;
+            const role = (language === "en" && item.roleEn) ? item.roleEn : item.role;
+            const location = (language === "en" && item.locationEn) ? item.locationEn : item.location;
+            const companySubtitle = (language === "en" && item.companySubtitleEn) ? item.companySubtitleEn : item.companySubtitle;
+            const badge = (language === "en" && item.badgeEn) ? item.badgeEn : item.badge;
+            const description = (language === "en" && item.descriptionEn) ? item.descriptionEn : item.description;
+            const highlights = (language === "en" && item.highlightsEn) ? item.highlightsEn : item.highlights;
 
             return (
               <div
@@ -245,11 +257,11 @@ export const JourneySection: React.FC = () => {
                       {isEven ? (
                         <>
                           <ArrowRight className="w-3.5 h-3.5 text-accent" />
-                          <span className="font-bold">{item.period}</span>
+                          <span className="font-bold">{period}</span>
                         </>
                       ) : (
                         <>
-                          <span className="font-bold">{item.period}</span>
+                          <span className="font-bold">{period}</span>
                           <ArrowLeft className="w-3.5 h-3.5 text-accent" />
                         </>
                       )}
@@ -260,7 +272,7 @@ export const JourneySection: React.FC = () => {
                       }`}
                     >
                       <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                      <span>{item.location}</span>
+                      <span>{location}</span>
                     </div>
 
                     <div
@@ -269,7 +281,7 @@ export const JourneySection: React.FC = () => {
                       }`}
                     >
                       <Sparkles className="w-3 h-3 text-accent/80" />
-                      <span>MARCO 0{index + 1} DE 0{experiencesData.length}</span>
+                      <span>{t.stepOf} 0{index + 1} {t.of} 0{experiencesData.length}</span>
                     </div>
                   </div>
                 </div>
@@ -293,16 +305,16 @@ export const JourneySection: React.FC = () => {
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                       <div className="flex items-center gap-2 font-mono text-xs text-accent">
                         <Calendar className="w-3.5 h-3.5" />
-                        <span>{item.period}</span>
+                        <span>{period}</span>
                       </div>
 
                       <div className="flex items-center gap-2">
                         <span className="flex md:hidden items-center gap-1 text-[11px] font-mono text-slate-400">
                           <MapPin className="w-3 h-3 text-slate-500" />
-                          {item.location}
+                          {location}
                         </span>
-                        {item.badge && (
-                          <Badge variant="accent">{item.badge}</Badge>
+                        {badge && (
+                          <Badge variant="accent">{badge}</Badge>
                         )}
                       </div>
                     </div>
@@ -310,29 +322,29 @@ export const JourneySection: React.FC = () => {
                     {/* Company & Role */}
                     <div className="space-y-1 mb-4">
                       <h3 className="text-xl sm:text-2xl font-display font-bold text-white group-hover:text-accent transition-colors">
-                        {item.role}
+                        {role}
                       </h3>
                       <div className="flex flex-wrap items-center gap-2 text-slate-300 text-sm sm:text-base font-medium">
                         <Briefcase className="w-4 h-4 text-slate-400" />
                         <span>{item.company}</span>
-                        {item.companySubtitle && (
-                          <span className="text-xs text-slate-500 font-mono">· {item.companySubtitle}</span>
+                        {companySubtitle && (
+                          <span className="text-xs text-slate-500 font-mono">· {companySubtitle}</span>
                         )}
                       </div>
                     </div>
 
                     {/* Description */}
                     <p className="text-xs sm:text-sm text-slate-300 font-sans leading-relaxed mb-6">
-                      {item.description}
+                      {description}
                     </p>
 
                     {/* Key Highlights (Stagger Animated on Scroll) */}
-                    {item.highlights && item.highlights.length > 0 && (
+                    {highlights && highlights.length > 0 && (
                       <div className="space-y-2.5 mb-6 pt-4 border-t border-white/[0.06]">
                         <span className="font-mono text-[11px] text-slate-400 uppercase tracking-wider block">
-                          Destaques da Atuação:
+                          {t.highlightsTitle}
                         </span>
-                        {item.highlights.map((highlight, hIndex) => (
+                        {highlights.map((highlight, hIndex) => (
                           <div key={hIndex} className="milestone-highlight-item flex items-start gap-2.5 text-xs text-slate-300">
                             <CheckCircle2 className="w-3.5 h-3.5 text-accent/80 shrink-0 mt-0.5" />
                             <span>{highlight}</span>
@@ -364,9 +376,9 @@ export const JourneySection: React.FC = () => {
             <GraduationCap className="w-5 h-5" />
           </div>
           <div>
-            <h4 className="text-sm font-bold text-white">Bacharelado em Sistemas de Informação (BSI)</h4>
-            <p className="text-xs text-slate-400 font-sans mt-0.5">Universidade Federal de Juiz de Fora (UFJF) · 2021 — 2025</p>
-            <p className="text-[11px] text-slate-500 font-mono mt-1">Formação Técnica: SESI / SENAI (2018 — 2019)</p>
+            <h4 className="text-sm font-bold text-white">{t.academicTitle}</h4>
+            <p className="text-xs text-slate-400 font-sans mt-0.5">{t.academicInst}</p>
+            <p className="text-[11px] text-slate-500 font-mono mt-1">{t.academicTech}</p>
           </div>
         </div>
 
@@ -375,9 +387,9 @@ export const JourneySection: React.FC = () => {
             <Award className="w-5 h-5" />
           </div>
           <div>
-            <h4 className="text-sm font-bold text-white">2x Medalhista de Bronze na OBMEP</h4>
-            <p className="text-xs text-slate-400 font-sans mt-0.5">Olimpíada Brasileira de Matemática das Escolas Públicas</p>
-            <p className="text-[11px] text-slate-500 font-mono mt-1">PIC - Iniciação Científica em Matemática (CNPq)</p>
+            <h4 className="text-sm font-bold text-white">{t.awardTitle}</h4>
+            <p className="text-xs text-slate-400 font-sans mt-0.5">{t.awardIssuer}</p>
+            <p className="text-[11px] text-slate-500 font-mono mt-1">{t.awardPic}</p>
           </div>
         </div>
       </div>

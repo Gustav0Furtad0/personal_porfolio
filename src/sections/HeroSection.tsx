@@ -3,6 +3,8 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowDown, Code2, Sparkles, Terminal, Cpu, Database, Zap, RefreshCw } from "lucide-react";
 import { scrollToTarget } from "../hooks/useLenis";
+import { useLanguage } from "../context/LanguageContext";
+import { translations } from "../data/translations";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -17,16 +19,19 @@ export const HeroSection: React.FC = () => {
   const scrollIndicatorRef = useRef<HTMLDivElement>(null);
   const metaGridRef = useRef<HTMLDivElement>(null);
 
+  const { language } = useLanguage();
+  const t = translations[language].hero;
+
   // Interactive System Mode State
   const modes = [
-    { label: "SYS_READY: ONLINE", color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/30" },
-    { label: "PERF_MODE: HIGH_THROUGHPUT", color: "text-accent", bg: "bg-accent/10", border: "border-accent/30" },
-    { label: "AI_HARNESS: CUA_ACTIVE", color: "text-sky-400", bg: "bg-sky-500/10", border: "border-sky-500/30" },
+    { label: t.sysReady, color: "text-emerald-400", bg: "bg-emerald-500/10", border: "border-emerald-500/30" },
+    { label: t.perfMode, color: "text-accent", bg: "bg-accent/10", border: "border-accent/30" },
+    { label: t.aiHarness, color: "text-sky-400", bg: "bg-sky-500/10", border: "border-sky-500/30" },
   ];
   const [currentModeIdx, setCurrentModeIdx] = useState(0);
   const [clickedTech, setClickedTech] = useState<string | null>(null);
 
-  // Direct GPU-accelerated 3D Parallax Tilt (Zero React Re-render Bottlenecks)
+  // Direct GPU-accelerated 3D Parallax Tilt
   useEffect(() => {
     const container = containerRef.current;
     const card = card3DRef.current;
@@ -44,7 +49,7 @@ export const HeroSection: React.FC = () => {
       const x = e.clientX - rect.left - rect.width / 2;
       const y = e.clientY - rect.top - rect.height / 2;
 
-      targetTiltX = (y / (rect.height / 2)) * -6; // max 6 deg
+      targetTiltX = (y / (rect.height / 2)) * -6;
       targetTiltY = (x / (rect.width / 2)) * 6;
     };
 
@@ -165,7 +170,7 @@ export const HeroSection: React.FC = () => {
         <button
           onClick={() => setCurrentModeIdx((prev) => (prev + 1) % modes.length)}
           className={`flex items-center gap-2 px-3 py-1.5 rounded-sm border transition-all duration-300 font-mono text-xs cursor-pointer group ${modes[currentModeIdx].bg} ${modes[currentModeIdx].border}`}
-          title="Clique para alternar o modo de sistema"
+          title="Toggle system operational mode"
         >
           <Terminal className="w-3.5 h-3.5 text-accent group-hover:rotate-12 transition-transform" />
           <span className={`font-bold ${modes[currentModeIdx].color}`}>
@@ -190,7 +195,7 @@ export const HeroSection: React.FC = () => {
 
         <div className="flex items-center gap-2 text-slate-300 font-mono text-xs">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>JUIZ DE FORA · SP (UTC-3)</span>
+          <span>{t.coordinates}</span>
         </div>
       </div>
 
@@ -205,9 +210,9 @@ export const HeroSection: React.FC = () => {
         >
           <div className="inline-flex items-center gap-2 font-mono text-xs text-accent tracking-widest uppercase">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>FullStack Engineer & Performance Specialist</span>
+            <span>{t.badge}</span>
             <span className="h-px w-10 bg-accent/40 hidden sm:inline-block"></span>
-            <span className="text-slate-400 hidden sm:inline-block">APIs de Larga Escala & IA</span>
+            <span className="text-slate-400 hidden sm:inline-block">{t.badgeSubtitle}</span>
           </div>
 
           {/* Solid Monumental Typography */}
@@ -234,7 +239,15 @@ export const HeroSection: React.FC = () => {
         >
           <div className="max-w-2xl">
             <p className="text-base sm:text-xl text-slate-200 font-sans font-light leading-relaxed">
-              Especialista em <strong className="font-semibold text-white">APIs de larga escala</strong>, gerenciamento de bancos de dados e alta performance (Redis, Elasticsearch, Postgres). Desenvolvimento de serviços em <strong className="font-semibold text-white">Python</strong> e <strong className="font-semibold text-white">TypeScript</strong>, automação autônoma com <strong className="font-semibold text-accent">CUA / IA</strong> e infraestrutura em nuvem.
+              {language === "pt" ? (
+                <>
+                  Especialista em <strong className="font-semibold text-white">APIs de larga escala</strong>, gerenciamento de bancos de dados e alta performance (Redis, Elasticsearch, Postgres). Desenvolvimento de serviços em <strong className="font-semibold text-white">Python</strong> e <strong className="font-semibold text-white">TypeScript</strong>, automação autônoma com <strong className="font-semibold text-accent">CUA / IA</strong> e infraestrutura em nuvem.
+                </>
+              ) : (
+                <>
+                  Specialist in <strong className="font-semibold text-white">large-scale APIs</strong>, database management, and high performance (Redis, Elasticsearch, Postgres). Engineering scalable services with <strong className="font-semibold text-white">Python</strong> and <strong className="font-semibold text-white">TypeScript</strong>, autonomous automation with <strong className="font-semibold text-accent">CUA / AI</strong>, and cloud infrastructure.
+                </>
+              )}
             </p>
           </div>
 
@@ -243,14 +256,14 @@ export const HeroSection: React.FC = () => {
               onClick={() => scrollToTarget("#journey")}
               className="px-5 py-3 rounded-sm bg-accent hover:bg-accent/90 text-black font-mono text-xs font-bold tracking-wider transition-all transform hover:-translate-y-0.5 hover:shadow-[0_0_20px_rgba(245,158,11,0.4)] text-center cursor-pointer"
             >
-              EXPLORAR EXPERIÊNCIAS
+              {t.btnExplore}
             </button>
             <button
               onClick={() => scrollToTarget("#contact")}
               className="px-5 py-3 rounded-sm bg-white/[0.04] hover:bg-white/[0.08] text-white border border-white/10 hover:border-accent font-mono text-xs tracking-wider transition-all text-center cursor-pointer flex items-center justify-center gap-2"
             >
               <Zap className="w-3.5 h-3.5 text-accent" />
-              <span>PLAYGROUND DE CONTATO</span>
+              <span>{t.btnContact}</span>
             </button>
           </div>
         </div>
@@ -265,7 +278,7 @@ export const HeroSection: React.FC = () => {
         >
           <span className="text-white font-medium flex items-center gap-1.5 mr-1">
             <Code2 className="w-3.5 h-3.5 text-accent" />
-            STACK:
+            {t.stackLabel}
           </span>
 
           {["Python", "FastAPI", "TypeScript", "Redis", "Elasticsearch", "PostgreSQL", "CUA / IA", "Docker"].map(
@@ -291,7 +304,7 @@ export const HeroSection: React.FC = () => {
           onClick={() => scrollToTarget("#intro")}
           className="cursor-pointer group flex items-center gap-3 font-mono text-xs text-slate-400 hover:text-accent transition-colors shrink-0"
         >
-          <span className="tracking-widest uppercase text-[11px]">Role para a narrativa</span>
+          <span className="tracking-widest uppercase text-[11px]">{t.scrollCta}</span>
           <div className="w-6 h-6 rounded-full border border-white/20 flex items-center justify-center group-hover:border-accent group-hover:translate-y-1 transition-all">
             <ArrowDown className="w-3 h-3 text-slate-300 group-hover:text-accent" />
           </div>

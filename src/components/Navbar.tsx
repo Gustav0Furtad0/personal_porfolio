@@ -1,16 +1,17 @@
 import React, { useState, useEffect, useRef } from "react";
-import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { scrollToTarget } from "../hooks/useLenis";
 import { profileData } from "../data/profile";
-import { ArrowUpRight, Menu, X } from "lucide-react";
-
-gsap.registerPlugin(ScrollTrigger);
+import { useLanguage } from "../context/LanguageContext";
+import { translations } from "../data/translations";
+import { ArrowUpRight, Menu, X, Globe } from "lucide-react";
 
 export const Navbar: React.FC = () => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const progressBarRef = useRef<HTMLDivElement>(null);
+  const { language, setLanguage } = useLanguage();
+  const t = translations[language].nav;
 
   useEffect(() => {
     // 120Hz Hardware-Accelerated Progress Bar via ScrollTrigger
@@ -31,11 +32,11 @@ export const Navbar: React.FC = () => {
   }, []);
 
   const navItems = [
-    { label: "Jornada", href: "#journey", num: "01" },
-    { label: "Especialidades", href: "#what-i-build", num: "02" },
-    { label: "Projetos", href: "#projects", num: "03" },
-    { label: "Tecnologias", href: "#technologies", num: "04" },
-    { label: "Contato", href: "#contact", num: "05" },
+    { label: t.journey, href: "#journey", num: "01" },
+    { label: t.whatIBuild, href: "#what-i-build", num: "02" },
+    { label: t.projects, href: "#projects", num: "03" },
+    { label: t.tech, href: "#technologies", num: "04" },
+    { label: t.contact, href: "#contact", num: "05" },
   ];
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -58,7 +59,7 @@ export const Navbar: React.FC = () => {
       <header
         className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
           scrolled
-            ? "bg-[#090a0f]/85 backdrop-blur-md border-b border-white/[0.06] py-3.5 shadow-2xl"
+            ? "bg-[#090a0f]/90 backdrop-blur-md border-b border-white/[0.06] py-3.5 shadow-2xl"
             : "bg-transparent py-5 sm:py-6"
         }`}
       >
@@ -97,46 +98,96 @@ export const Navbar: React.FC = () => {
             ))}
           </nav>
 
-          {/* Status & CTA */}
-          <div className="hidden sm:flex items-center gap-4">
-            <div className="flex items-center gap-2 text-[11px] font-mono text-slate-400">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
-              <span className="hidden lg:inline">{profileData.status}</span>
+          {/* Language Switcher & CTA Action */}
+          <div className="flex items-center gap-3">
+            {/* Evident Language Switcher Toggle */}
+            <div className="flex items-center bg-[#0e1017] border border-white/15 p-1 rounded-full shadow-lg">
+              <div className="flex items-center pl-2 pr-1 text-slate-400">
+                <Globe className="w-3.5 h-3.5 text-accent" />
+              </div>
+              <button
+                type="button"
+                onClick={() => setLanguage("pt")}
+                className={`px-2.5 py-1 rounded-full text-xs font-mono font-bold transition-all cursor-pointer ${
+                  language === "pt"
+                    ? "bg-accent text-black shadow-[0_0_12px_rgba(245,158,11,0.5)]"
+                    : "text-slate-400 hover:text-white"
+                }`}
+                title="Português (Brasil)"
+              >
+                PT
+              </button>
+              <button
+                type="button"
+                onClick={() => setLanguage("en")}
+                className={`px-2.5 py-1 rounded-full text-xs font-mono font-bold transition-all cursor-pointer ${
+                  language === "en"
+                    ? "bg-accent text-black shadow-[0_0_12px_rgba(245,158,11,0.5)]"
+                    : "text-slate-400 hover:text-white"
+                }`}
+                title="English"
+              >
+                EN
+              </button>
             </div>
 
-            <a
-              href="#contact"
-              onClick={(e) => handleNavClick(e, "#contact")}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm bg-white/10 hover:bg-white/20 text-white font-mono text-xs border border-white/10 transition-all group"
-            >
-              <span>Fale Comigo</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-accent transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </a>
-          </div>
+            {/* Desktop CTA */}
+            <div className="hidden sm:flex items-center gap-3">
+              <a
+                href="#contact"
+                onClick={(e) => handleNavClick(e, "#contact")}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm bg-white/10 hover:bg-white/20 text-white font-mono text-xs border border-white/10 transition-all group"
+              >
+                <span>{t.talkToMe}</span>
+                <ArrowUpRight className="w-3.5 h-3.5 text-accent transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </a>
+            </div>
 
-          {/* Mobile menu toggle */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Abrir menu"
-            className="md:hidden p-2 rounded-sm bg-white/[0.05] border border-white/10 text-slate-300 hover:text-white cursor-pointer"
-          >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+            {/* Mobile menu toggle */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label="Abrir menu"
+              className="md:hidden p-2 rounded-sm bg-white/[0.05] border border-white/10 text-slate-300 hover:text-white cursor-pointer"
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
 
         {/* Mobile dropdown */}
         {mobileMenuOpen && (
           <div className="md:hidden bg-[#0d0e14] border-b border-white/[0.08] px-6 py-6 space-y-4 shadow-2xl">
-            <div className="flex items-center gap-2 text-xs font-mono text-slate-400 pb-3 border-b border-white/[0.06]">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            {/* Mobile Language Switcher */}
+            <div className="flex items-center justify-between pb-3 border-b border-white/[0.06]">
+              <span className="font-mono text-xs text-slate-400 flex items-center gap-1.5">
+                <Globe className="w-3.5 h-3.5 text-accent" />
+                IDIOMA / LANGUAGE:
               </span>
-              <span>{profileData.status}</span>
+              <div className="flex items-center bg-[#090a0f] border border-white/15 p-0.5 rounded-full">
+                <button
+                  type="button"
+                  onClick={() => setLanguage("pt")}
+                  className={`px-3 py-1 rounded-full text-xs font-mono font-bold transition-all ${
+                    language === "pt"
+                      ? "bg-accent text-black"
+                      : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  PT-BR
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLanguage("en")}
+                  className={`px-3 py-1 rounded-full text-xs font-mono font-bold transition-all ${
+                    language === "en"
+                      ? "bg-accent text-black"
+                      : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  EN
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 gap-2">
@@ -158,7 +209,7 @@ export const Navbar: React.FC = () => {
               onClick={(e) => handleNavClick(e, "#contact")}
               className="w-full flex items-center justify-center gap-2 py-3 bg-accent text-black font-mono text-xs font-bold rounded-sm mt-4"
             >
-              <span>Vamos Conversar</span>
+              <span>{t.letsTalk}</span>
               <ArrowUpRight className="w-4 h-4" />
             </a>
           </div>
