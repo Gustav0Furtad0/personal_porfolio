@@ -77,7 +77,7 @@ export const TechSection: React.FC = () => {
       {/* Grid of 3 Engineering Pillars */}
       <div
         ref={categoriesRef}
-        className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8"
+        className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch"
       >
         {technologyCategories.map((category) => {
           const Icon = getCategoryIcon(category.id);
@@ -91,7 +91,7 @@ export const TechSection: React.FC = () => {
             >
               <div>
                 {/* Category Header */}
-                <div className="flex items-center justify-between pb-4 mb-5 border-b border-white/[0.06]">
+                <div className="flex items-center justify-between pb-4 mb-4 border-b border-white/[0.06]">
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 rounded-sm bg-accent/10 border border-accent/20 flex items-center justify-center text-accent group-hover:border-accent/40 transition-colors">
                       <Icon className="w-4 h-4" />
@@ -111,32 +111,30 @@ export const TechSection: React.FC = () => {
                   {tagline}
                 </div>
 
-                {/* Clean, Fast-Scan Interactive Chips */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-2.5">
+                {/* Clean, Full-Width Single-Column Technology Rows */}
+                <div className="flex flex-col gap-2.5">
                   {category.items.map((tech) => {
                     const role = (language === "en" && tech.roleEn) ? tech.roleEn : tech.role;
                     return (
                       <div
                         key={tech.name}
-                        className="p-2.5 rounded-sm bg-white/[0.02] hover:bg-accent/10 border border-white/[0.05] hover:border-accent/40 text-slate-300 hover:text-white transition-all duration-200 flex items-center justify-between group/chip"
+                        className="px-3.5 py-2.5 rounded-sm bg-white/[0.02] hover:bg-accent/10 border border-white/[0.05] hover:border-accent/40 text-slate-300 hover:text-white transition-all duration-200 flex items-center justify-between group/chip"
                       >
-                        <div className="flex items-center gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-accent/60 group-hover/chip:bg-accent group-hover/chip:scale-125 transition-all" />
-                          <span className="font-mono text-xs font-semibold text-white">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="w-1.5 h-1.5 rounded-full bg-accent/60 group-hover/chip:bg-accent group-hover/chip:scale-125 transition-all shrink-0" />
+                          <span className="font-mono text-xs font-semibold text-white truncate">
                             {tech.name}
                           </span>
-                        </div>
-
-                        <div className="flex items-center gap-1.5">
                           {tech.tag && (
-                            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-white/[0.04] text-accent border border-accent/20">
+                            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-white/[0.04] text-accent border border-accent/20 shrink-0">
                               {tech.tag}
                             </span>
                           )}
-                          <span className="text-[10px] font-mono text-slate-500 hidden sm:inline group-hover/chip:text-slate-400">
-                            {role}
-                          </span>
                         </div>
+
+                        <span className="text-[11px] font-mono text-slate-400 group-hover/chip:text-slate-300 shrink-0 pl-2">
+                          {role}
+                        </span>
                       </div>
                     );
                   })}
